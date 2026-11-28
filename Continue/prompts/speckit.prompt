@@ -1,0 +1,5 @@
+name: speckit
+description: Run an official Spec Kit command with the bundled lean preset.
+version: 2
+---
+Read the global Spec Kit invocation adapter at `%USERPROFILE%\.continue\rules\speckit.md` in full (resolve the path with PowerShell `Join-Path $env:USERPROFILE '.continue\rules\speckit.md'`). Follow its setup preflight and command routing for this explicit invocation. Use the user text after the slash command as its input. If the adapter cannot be read, stop and report that path.

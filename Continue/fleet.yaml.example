@@ -1,0 +1,183 @@
+name: JJolo Engineering Fleet
+version: 1.0.0
+schema: v1
+
+secrets:
+  AZURE_FOUNDRY_KEY: ${{ env.AZURE_FOUNDRY_KEY }}
+  AZURE_FOUNDRY_ENDPOINT: ${{ env.AZURE_FOUNDRY_ENDPOINT }}
+
+models:
+  - name: leela
+    provider: openai
+    model: gpt-5-leela
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    roles: [chat, edit, apply, autocomplete]
+    defaultCompletionOptions:
+      contextLength: 100352
+      maxTokens: 8192
+      reasoning: false
+  - name: nibbler
+    provider: openai
+    model: gpt-5-nibbler
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    roles: [chat, edit, apply, autocomplete]
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+  - name: grok
+    provider: openai
+    model: gpt-5-grok
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    roles: [chat, edit, apply, autocomplete]
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+  - name: qwen3.6-27b
+    provider: openai
+    model: qwen/qwen3.6-27b
+    apiBase: http://localhost:1234/v1
+    roles: [chat, edit, apply, autocomplete]
+    defaultCompletionOptions:
+      contextLength: 131072
+      reasoning: false
+      temperature: 0.1
+      topP: 0.9
+    requestOptions:
+      extraBodyProperties:
+        max_context_tokens: 131072
+        max_completion_tokens: 8192
+        reasoning_effort: none
+
+  # Keep the full instructions in Copilot; Continue also exposes these short
+  # system messages in the coordinator's tool description on every request.
+  - name: devon
+    provider: openai
+    model: gpt-5-leela
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+    roles: [subagent]
+    chatOptions:
+      baseSystemMessage: >-
+        You are Devon, the development engineer. Resolve %USERPROFILE% with PowerShell and read %USERPROFILE%\.copilot\agents\devon.agent.md and the shared instructions it references before engineering work. Follow the coordinator's scope and never write session logs or delegate.
+  - name: archie
+    provider: openai
+    model: gpt-5-leela
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+    roles: [subagent]
+    chatOptions:
+      baseSystemMessage: >-
+        You are Archie, the architect. Resolve %USERPROFILE% with PowerShell and read %USERPROFILE%\.copilot\agents\archie.agent.md and the shared instructions it references before engineering work. Follow the coordinator's scope and never write session logs or delegate.
+  - name: manny
+    provider: openai
+    model: gpt-5-leela
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+    roles: [subagent]
+    chatOptions:
+      baseSystemMessage: >-
+        You are Manny, the engineering manager. Resolve %USERPROFILE% with PowerShell and read %USERPROFILE%\.copilot\agents\manny.agent.md and the shared instructions it references before engineering work. Follow the coordinator's scope and never write session logs or delegate.
+  - name: sree
+    provider: openai
+    model: gpt-5-leela
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+    roles: [subagent]
+    chatOptions:
+      baseSystemMessage: >-
+        You are Sree, the reliability engineer. Resolve %USERPROFILE% with PowerShell and read %USERPROFILE%\.copilot\agents\sree.agent.md and the shared instructions it references before engineering work. Follow the coordinator's scope and never write session logs or delegate.
+  - name: quincy
+    provider: openai
+    model: gpt-5-leela
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+    roles: [subagent]
+    chatOptions:
+      baseSystemMessage: >-
+        You are Quincy, the quality engineer. Resolve %USERPROFILE% with PowerShell and read %USERPROFILE%\.copilot\agents\quincy.agent.md and the shared instructions it references before engineering work. Follow the coordinator's scope and never write session logs or delegate.
+  - name: sammy
+    provider: openai
+    model: gpt-5-leela
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+    roles: [subagent]
+    chatOptions:
+      baseSystemMessage: >-
+        You are Sammy, the research engineer. Resolve %USERPROFILE% with PowerShell and read %USERPROFILE%\.copilot\agents\sammy.agent.md and the shared instructions it references before engineering work. Follow the coordinator's scope and never write session logs or delegate.
+  - name: dommy
+    provider: openai
+    model: gpt-5-leela
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+    roles: [subagent]
+    chatOptions:
+      baseSystemMessage: >-
+        You are Dommy, the GitOps domain engineer. Resolve %USERPROFILE% with PowerShell and read %USERPROFILE%\.copilot\agents\dommy.agent.md and the shared instructions it references before engineering work. Follow the coordinator's scope and never write session logs or delegate.
+  - name: brian
+    provider: openai
+    model: gpt-5-leela
+    apiBase: ${{ secrets.AZURE_FOUNDRY_ENDPOINT }}
+    apiKey: ${{ secrets.AZURE_FOUNDRY_KEY }}
+    apiType: azure
+    apiVersion: 2024-10-01-preview
+    defaultCompletionOptions: { contextLength: 100352, maxTokens: 8192, reasoning: false }
+    roles: [subagent]
+    chatOptions:
+      baseSystemMessage: >-
+        You are Brian, the Brain Knowledge engineer. Resolve %USERPROFILE% with PowerShell and read %USERPROFILE%\.copilot\agents\brian.agent.md and the shared instructions it references before engineering work. Follow the coordinator's scope and never write session logs or delegate.
+
+# Continue concatenates prompt and arguments; keep the space before each closing quote.
+prompts:
+  - name: devon
+    description: Delegate implementation to Devon
+    prompt: 'Use Subagent with subagent_name devon for this task: '
+  - name: archie
+    description: Delegate design to Archie
+    prompt: 'Use Subagent with subagent_name archie for this task: '
+  - name: manny
+    description: Delegate delivery planning to Manny
+    prompt: 'Use Subagent with subagent_name manny for this task: '
+  - name: sree
+    description: Delegate reliability work to Sree
+    prompt: 'Use Subagent with subagent_name sree for this task: '
+  - name: quincy
+    description: Delegate testing to Quincy
+    prompt: 'Use Subagent with subagent_name quincy for this task: '
+  - name: sammy
+    description: Delegate research to Sammy
+    prompt: 'Use Subagent with subagent_name sammy for this task: '
+  - name: dommy
+    description: Delegate GitOps analysis to Dommy
+    prompt: 'Use Subagent with subagent_name dommy for this task: '
+  - name: brian
+    description: Delegate Brain Knowledge work to Brian
+    prompt: 'Use Subagent with subagent_name brian for this task: '
+  - name: speckit
+    description: Run an official Spec Kit command with the bundled lean preset.
+    prompt: 'Use PowerShell Join-Path $env:USERPROFILE ".continue\rules\speckit.md" to resolve the Spec Kit adapter path. Read the adapter in full and follow its preflight and routing. Stop if it cannot be read. The explicit Spec Kit command and its input follow: '

@@ -87,7 +87,7 @@ models:
       - provider: problems
       - provider: url
       - provider: tree
-      - provider: currentFile      
+      - provider: currentFile
 
   - name: qwen3.6-27b
     provider: openai
@@ -103,7 +103,7 @@ models:
       reasoning: false
       temperature: 0.1
       topP: 0.9
-    
+
     requestOptions:
       extraBodyProperties:
         max_context_tokens: 131072
@@ -136,7 +136,7 @@ models:
         7. REPORT COMPLETION — Only after full verification and iteration,
           summarize what you created and ask if the user wants changes.
 
-      
+
 
 agent:
   enabled: true
@@ -145,3 +145,8 @@ agent:
   applyDiffAutomatically: true
   maxSteps: 200
   confirmBeforeExecute: false
+
+prompts:
+  - name: speckit
+    description: Run an official Spec Kit command with the bundled lean preset.
+    prompt: 'Use PowerShell Join-Path $env:USERPROFILE ".continue\rules\speckit.md" to resolve the Spec Kit adapter path. Read the adapter in full and follow its preflight and routing. Stop if it cannot be read. The explicit Spec Kit command and its input follow: '

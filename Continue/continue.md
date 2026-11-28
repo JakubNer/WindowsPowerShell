@@ -74,6 +74,18 @@ notepad $destination
 
 Check that the Azure deployment identifiers match the template's `model:` values, following the compatibility convention below. Keep secrets referenced through environment variables; do not paste keys into YAML.
 
+## Restore the Continue fleet
+
+First restore the [Copilot profile backup](../README.md#copilot-profile-backup). The [fleet template](fleet.yaml.example) references those profiles for detailed role instructions. It also preserves the subagent entries, optional Azure and local Qwen model entries, and slash shortcuts without credentials.
+
+Save the template as `%USERPROFILE%\.continue\fleet.yaml`. Review the model identifiers and supply the Azure user environment variables for the subagents. Run the fleet explicitly from the target workspace:
+
+```powershell
+cn --config "$env:USERPROFILE\.continue\fleet.yaml" --beta-subagent-tool
+```
+
+This direct launch does not use the `jjolo` wrapper's session-log rule. The stock `jjolo` wrapper still reads `config.yaml` and does not enable the native subagent tool flag. To use the fleet through a customized wrapper, pass `--beta-subagent-tool` and select `fleet.yaml`, or merge the subagent models and prompts into `config.yaml`. Keep a single `models:` list and a single `prompts:` list. For `/speckit`, also restore the [lean setup files](lean-speckit-setup.md).
+
 ## Azure Foundry model names: keep the `gpt-5` compatibility prefix
 
 For this setup, keep every Azure Foundry `model:` value starting with `gpt-5` when using `provider: openai`, even when the underlying deployment serves Grok or another non-GPT-5 model. This is a compatibility workaround observed in this environment: Continue applies special GPT-5 handling based on the configured model name, and that request parameterization works with these deployments. It is not a universal naming requirement for every OpenAI-compatible provider or a claim that these backends are GPT-5.
@@ -188,7 +200,9 @@ Invoke-RestMethod http://127.0.0.1:1234/v1/models
 
 If the server responds but Continue fails, check that a chat model—not only an embedding model—is loaded and that the API `id`, port, and `model:` value match exactly. If the connection is refused or times out, start/restart the server. If generation runs out of memory, unload the model with `lms unload`, then load a smaller quantization, reduce context length, or reduce GPU offload.
 
-At the time this documentation was updated, the server on this machine was running on port 1234 but `lms ps` reported **no loaded models**, and `lms ls` showed only an embedding model. Qwen therefore needs to be downloaded and loaded before the Qwen Continue entry can be used.
+If LM Studio returns HTTP 500 with the Jinja error `System message must be at the beginning`, exit Continue and start a fresh `jjolo` session with Qwen first in the model list. Switching to Qwen mid-session can leave a system message after the first user message. Do not use a resumed session to test this workaround.
+
+The YAML templates preserve the Continue-side Qwen settings. This backup does not contain LM Studio binaries, model weights, or machine-local application state. Reinstall LM Studio and load the model on the target machine.
 
 The line currently printed by `Microsoft.PowerShell_profile.ps1`—`Expected default model: gpt-5.6-sol`—is a legacy informational label only; the template now calls that entry `gpt-sol`. If the default is changed to Qwen, update it to `Expected default model: qwen3.6-27b` so the startup message remains accurate; this text does not control model selection.
 
@@ -307,7 +321,7 @@ cn --config "$env:USERPROFILE\.continue\config.yaml" --auto --beta-status-tool
 
 Continue's interactive UI displays progress and tool activity. Press **Ctrl+C** to cancel or exit according to the CLI's current controls. The wrapper uses normal foreground execution—no background process is left running.
 
-The wrapper creates `jjolo.md` in the directory where it was invoked when that file does not exist. A session rule tells Continue to insert each prompt and final response immediately below the document header. Progress, tool activity, timestamps, statuses, and exit codes should not be written to that log. The log is supplied to later turns as prior conversation context.
+The wrapper creates `.jjolo.md` in the directory where it was invoked when that file does not exist. A session rule tells Continue to insert each prompt and final response immediately below the document header. Progress, tool activity, timestamps, statuses, and exit codes should not be written to that log. The log is supplied to later turns as prior conversation context.
 
 Run `jjolo` from the repository that Continue should work on. File references can be included in prompts:
 
@@ -316,7 +330,7 @@ Set-Location C:\path\to\project
 jjolo "Read @src/app.ts and fix the reported error"
 ```
 
-`--auto` permits tool execution and file modification without interactive approval. Use it only in trusted repositories and review the resulting diff. Add `jjolo.md` to a project's `.gitignore` if the session log should remain local.
+`--auto` permits tool execution and file modification without interactive approval. Use it only in trusted repositories and review the resulting diff. Add `.jjolo.md` to a project's `.gitignore` if the session log should remain local.
 
 ## New-machine checklist
 
@@ -327,3 +341,4 @@ jjolo "Read @src/app.ts and fix the reported error"
 5. Restore the four Azure user environment variables from a password manager.
 6. Open a new terminal and run `Get-Command jjolo`.
 7. Test with `jjolo "Inspect this repository and report its Git status without changing files"`.
+8. For `/speckit`, restore the [official lean setup](lean-speckit-setup.md). For native subagents, restore the [Continue fleet](#restore-the-continue-fleet).
